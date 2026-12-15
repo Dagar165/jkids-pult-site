@@ -47,7 +47,7 @@
    "lead": "Решено 15.12. План продаж от 06.12 сохранён — вернёмся после каникул."
   }
  ],
- "updated": "15.12 12:44",
+ "updated": "15.12 13:00",
  "issues": [
   {
    "n": 21,
@@ -60,7 +60,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:32:27Z"
+    }
+   ]
   },
   {
    "n": 22,
@@ -73,7 +78,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:32:32Z"
+    }
+   ]
   },
   {
    "n": 23,
@@ -86,7 +96,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:32:37Z"
+    }
+   ]
   },
   {
    "n": 24,
@@ -99,7 +114,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 25,
@@ -112,7 +127,7 @@
    "status": "unk",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 26,
@@ -125,7 +140,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 27,
@@ -138,7 +153,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 28,
@@ -151,7 +166,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 29,
@@ -164,7 +179,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 30,
@@ -177,7 +192,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": true,
-   "note": ""
+   "notes": []
   },
   {
    "n": 31,
@@ -190,7 +205,7 @@
    "status": "unk",
    "dropped": false,
    "pinned": true,
-   "note": ""
+   "notes": []
   },
   {
    "n": 13,
@@ -200,10 +215,10 @@
    "asof": "03.12",
    "url": "https://github.com/Dagar165/jkids-pult/issues/13",
    "sec": "content",
-   "status": "unk",
+   "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 14,
@@ -216,7 +231,7 @@
    "status": "work",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 15,
@@ -229,7 +244,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Сделано (Сергей, 15.12, с сайта)."
+   "notes": [
+    {
+     "t": "Сделано (Сергей, 15.12, с сайта).",
+     "d": "2026-12-15T05:42:31Z"
+    }
+   ]
   },
   {
    "n": 16,
@@ -242,7 +262,16 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": [
+    {
+     "t": "123123123",
+     "d": "2026-12-15T05:59:47Z"
+    },
+    {
+     "t": "просто пишу пометку. Смотрим куда она упадет 7321",
+     "d": "2026-12-15T05:59:30Z"
+    }
+   ]
   },
   {
    "n": 17,
@@ -255,7 +284,7 @@
    "status": "unk",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 18,
@@ -268,7 +297,7 @@
    "status": "unk",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 19,
@@ -281,7 +310,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:32:16Z"
+    }
+   ]
   },
   {
    "n": 20,
@@ -294,7 +328,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:32:21Z"
+    }
+   ]
   },
   {
    "n": 12,
@@ -307,7 +346,7 @@
    "status": "unk",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 11,
@@ -320,7 +359,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 8,
@@ -333,7 +372,7 @@
    "status": "work",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 9,
@@ -346,7 +385,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 10,
@@ -359,7 +398,12 @@
    "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": "Уже есть (перенесено с пульта 15.12)."
+   "notes": [
+    {
+     "t": "Уже есть (перенесено с пульта 15.12).",
+     "d": "2026-12-15T05:31:52Z"
+    }
+   ]
   },
   {
    "n": 7,
@@ -372,7 +416,7 @@
    "status": "wait",
    "dropped": false,
    "pinned": true,
-   "note": ""
+   "notes": []
   },
   {
    "n": 1,
@@ -385,7 +429,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 2,
@@ -398,7 +442,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 3,
@@ -411,7 +455,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 4,
@@ -424,7 +468,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 5,
@@ -437,7 +481,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   },
   {
    "n": 6,
@@ -450,7 +494,7 @@
    "status": "no",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "notes": []
   }
  ],
  "decisions": [
