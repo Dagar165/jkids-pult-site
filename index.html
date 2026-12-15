@@ -62,6 +62,15 @@ details .grid{margin-top:14px}
 .dec p{margin:0}
 .how{background:var(--unkbg);border-radius:18px;padding:18px;margin:26px 0}
 .how ol{margin:8px 0 0;padding-left:20px}
+.panel{background:#111214;color:#f2f3f5;border-radius:18px;padding:16px;margin-top:16px;max-width:640px;display:flex;flex-direction:column;gap:8px}
+.panel a{color:var(--lime)}.panel ol{margin:0;padding-left:20px}.panel .small{font-size:12.5px;opacity:.7;margin:0}
+.panel textarea,.panel input,.card textarea{font:16px Manrope;padding:9px 11px;border-radius:10px;border:1px solid #3a3d44;background:#1c1d21;color:#f2f3f5;width:100%}
+.panel .btn{border-color:#f2f3f5;color:#f2f3f5}.panel .btn.solid{background:var(--lime);color:#111214;border-color:var(--lime)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.msg{font-size:13px}
+.acts button{font:600 13px Manrope;border:0;cursor:pointer;padding:7px 10px;border-radius:10px;background:var(--unkbg);color:var(--ink)}
+.acts button:hover{background:var(--ink);color:var(--bg)}.acts button:disabled{opacity:.5;cursor:wait}
+.card textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+.toast{position:sticky;bottom:14px;margin:0 auto;width:max-content;max-width:92vw;background:#111214;color:var(--lime);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9}
 footer{padding:24px 0 50px;color:var(--mut);font-size:13px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -73,7 +82,11 @@ footer{padding:24px 0 50px;color:var(--mut);font-size:13px}
 <h1 id="goalh">Раскачать город и детскую тусовку</h1>
 <p id="goal"></p>
 <div class="stats" id="stats"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><a class="btn solid" id="idea" target="_blank" rel="noopener">＋ Идея или задача</a><a class="btn" href="#decisions">Решения</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn solid" id="ideaBtn">＋ Идея или задача</button><a class="btn" href="#decisions">Решения</a><button class="btn" id="keyBtn">🔑 Подключить кнопки</button></div>
+<form class="panel" id="ideaP" hidden><label for="ideaT"><b>Что закинуть?</b> Идея, задача, вопрос — Claude разберёт.</label><textarea id="ideaT" rows="3"></textarea><div class="row"><button class="btn solid" type="submit">Отправить</button><button class="btn" type="button" data-close>Отмена</button><span class="msg"></span></div></form>
+<form class="panel" id="keyP" hidden><b>Один раз на этом устройстве — и кнопки работают в один клик.</b>
+<ol><li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a>.</li><li>Название — любое, например «пульт». Срок — «No expiration» или год.</li><li>Repository access → <b>Only select repositories</b> → <b>jkids-pult</b>.</li><li>Permissions → Repository → <b>Issues: Read and write</b>.</li><li>Внизу «Generate token», скопируй и вставь сюда.</li></ol>
+<label for="keyT">Ключ</label><input id="keyT" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><div class="row"><button class="btn solid" type="submit">Сохранить</button><button class="btn" type="button" data-close>Отмена</button><span class="msg"></span></div><p class="small">Ключ хранится только в этом браузере и умеет одно: менять задачи пульта.</p></form>
 </div></header>
 <main class="w">
 <section id="focus-s"><h2>Главное сейчас</h2><p class="lead">С этого начинаем. Остальное — ниже.</p><div class="grid" id="focus"></div></section>
@@ -82,51 +95,74 @@ footer{padding:24px 0 50px;color:var(--mut);font-size:13px}
 <details id="paused"><summary>На паузе</summary><p class="lead" id="pausedlead"></p><div class="grid" id="pausedg"></div></details>
 <details id="done"><summary>Сделано</summary><div class="grid" id="doneg"></div></details>
 <section id="decisions"><h2>Решения</h2><p class="lead">Что решено — с датой. Новое сверху.</p><div id="decs"></div></section>
-<div class="how"><b>Как отмечать.</b><ol><li>Под карточкой жмёшь «Сделано», «Не актуально» или «Написать».</li><li>Откроется GitHub с готовым текстом — нажми зелёную кнопку «Create».</li><li>Скажи Claude «глянь пульт» — он заберёт отметки и обновит сайт.</li></ol></div>
+<div class="how"><b>Как отмечать.</b> Жмёшь под карточкой «Сделано» или «Не актуально» — карточка сразу уезжает куда надо. «Написать» — пара слов прямо в карточке. Ошибся — в «Сделано» есть «Вернуть». Claude видит всё сразу.</div>
 </main>
 <footer class="w">Пульт ведёт Claude. Данные — задачи JKids.</footer>
+<div class="toast" id="toast" hidden></div>
 <script>
 {
-const REPO="https://github.com/Dagar165/jkids-pult";
+const OWNER="Dagar165",NAME="jkids-pult",API="https://api.github.com/repos/"+OWNER+"/"+NAME;
 const ST={wait:["ждёт тебя","t-wait"],unk:["не знаю — сверь","t-unk"],no:["нет","t-no"],work:["в работе","t-work"],done:["сделано","t-done"]};
+const STL={"ждёт Сергея":"wait","не знаю — сверь":"unk","нет":"no","в работе":"work"};
 const FIL=[["all","Всё"],["wait","Ждёт тебя"],["unk","Не знаю — сверь"],["no","Нет"],["work","В работе"]];
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md=s=>{const L=esc(s).split("\n");let o="",ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){o+="<ul>";ul=true}o+="<li>"+l.slice(2)+"</li>"}else{if(ul){o+="</ul>";ul=false}if(l.trim())o+=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")+"<br>"}}return(ul?o+"</ul>":o).replace(/(<br>)+$/,"")};
-let sent={};try{sent=JSON.parse(localStorage.getItem("jk-sent")||"{}")}catch(e){}
-const mark=(i,kind)=>{const t={done:"✅ Сделано",drop:"🚫 Не актуально",say:"💬"}[kind];const body=kind==="say"?`К задаче #${i.n}:\n\n`:`Отметка с сайта для #${i.n}.`;return `${REPO}/issues/new?labels=${encodeURIComponent("отметка")}&title=${encodeURIComponent(t+" #"+i.n+" "+i.title)}&body=${encodeURIComponent(body)}`};
-let D=null,fil="all";
-function card(i,focus){const s=ST[i.status]||ST.unk;const ss=sent[i.n];
-return `<article class="card${focus?" focus":""}"><span class="tag ${s[1]}">${s[0]}</span><h3>${esc(i.title)}</h3><div class="txt">${md(i.text)}</div>${i.note?`<div class="note"><b>Последнее:</b> ${esc(i.note)}</div>`:""}<div class="src">Откуда: ${esc(i.src||"—")}${i.asof?" · на "+esc(i.asof):""} · <a href="${esc(i.url)}" target="_blank" rel="noopener">#${i.n}</a></div>${i.status==="done"?"":`<div class="acts">${ss?`<span class="sent">✓ отмечено: ${esc(ss)} — Claude заберёт</span>`:""}<a data-n="${i.n}" data-k="done" href="${mark(i,"done")}" target="_blank" rel="noopener">✅ Сделано</a><a data-n="${i.n}" data-k="drop" href="${mark(i,"drop")}" target="_blank" rel="noopener">🚫 Не актуально</a><a data-n="${i.n}" data-k="say" href="${mark(i,"say")}" target="_blank" rel="noopener">💬 Написать</a></div>`}</article>`}
+let key="";try{key=localStorage.getItem("jk-key")||""}catch(e){}
+let D=null,fil="all",live=false,writing=null;
+const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
+const gh=async(url,opt={})=>{const r=await fetch(url,{...opt,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"}});if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()};
+function card(i,focus){const s=ST[i.status]||ST.unk;
+const acts=i.status==="done"?(key?`<div class="acts"><button data-a="reopen" data-n="${i.n}">↩ Вернуть</button></div>`:""):`<div class="acts"><button data-a="done" data-n="${i.n}">✅ Сделано</button><button data-a="drop" data-n="${i.n}">🚫 Не актуально</button><button data-a="say" data-n="${i.n}">💬 Написать</button></div>${writing===i.n?`<form class="say" data-n="${i.n}"><textarea rows="3" aria-label="Комментарий"></textarea><div class="row" style="margin-top:6px"><button class="btn" type="submit">Отправить</button><button class="btn" type="button" data-a="cancel">Отмена</button></div></form>`:""}`;
+return `<article class="card${focus?" focus":""}"><span class="tag ${s[1]}">${s[0]}</span><h3>${esc(i.title)}</h3><div class="txt">${md(i.text)}</div>${i.note?`<div class="note"><b>Последнее:</b> ${esc(i.note)}</div>`:""}<div class="src">Откуда: ${esc(i.src||"—")}${i.asof?" · на "+esc(i.asof):""}</div>${acts}</article>`}
 function render(){
-const open=D.issues.filter(i=>i.status!=="done"&&!i.dropped);
-const act=open.filter(i=>i.sec!=="paused");
-document.getElementById("focus").innerHTML=act.filter(i=>i.pinned).map(i=>card(i,true)).join("");
-document.getElementById("chips").innerHTML=FIL.map(([k,l])=>{const c=k==="all"?act.length:act.filter(i=>i.status===k).length;return `<button class="chip" data-f="${k}" aria-pressed="${k===fil}">${l}<b>${c}</b></button>`}).join("");
-document.getElementById("secs").innerHTML=D.sections.filter(s=>s.key!=="paused").map(s=>{const its=act.filter(i=>i.sec===s.key&&!i.pinned&&(fil==="all"||i.status===fil));if(!its.length)return"";return `<section><h2>${esc(s.title)}</h2>${s.lead?`<p class="lead">${esc(s.lead)}</p>`:""}<div class="grid">${its.map(i=>card(i)).join("")}</div></section>`}).join("")||`<section><p class="lead">Под этот фильтр ничего нет.</p></section>`;
-const ps=D.sections.find(s=>s.key==="paused");const pi=open.filter(i=>i.sec==="paused");
-document.getElementById("paused").hidden=!pi.length;
-if(ps){document.querySelector("#paused summary").textContent=ps.title+" · "+pi.length;document.getElementById("pausedlead").textContent=ps.lead||""}
-document.getElementById("pausedg").innerHTML=pi.map(i=>card(i)).join("");
-const dn=D.issues.filter(i=>i.status==="done");
-document.querySelector("#done summary").textContent="Сделано · "+dn.length;
-document.getElementById("doneg").innerHTML=dn.map(i=>card(i)).join("");
-}
+const open=D.issues.filter(i=>i.status!=="done"&&!i.dropped),act=open.filter(i=>i.sec!=="paused");
+$("focus").innerHTML=act.filter(i=>i.pinned).map(i=>card(i,true)).join("");
+$("chips").innerHTML=FIL.map(([k,l])=>{const c=k==="all"?act.length:act.filter(i=>i.status===k).length;return `<button class="chip" data-f="${k}" aria-pressed="${k===fil}">${l}<b>${c}</b></button>`}).join("");
+$("secs").innerHTML=D.sections.filter(s=>s.key!=="paused").map(s=>{const its=act.filter(i=>i.sec===s.key&&!i.pinned&&(fil==="all"||i.status===fil));if(!its.length)return"";return `<section><h2>${esc(s.title)}</h2>${s.lead?`<p class="lead">${esc(s.lead)}</p>`:""}<div class="grid">${its.map(i=>card(i)).join("")}</div></section>`}).join("")||`<section><p class="lead">Под этот фильтр ничего нет.</p></section>`;
+const ps=D.sections.find(s=>s.key==="paused"),pi=open.filter(i=>i.sec==="paused");
+$("paused").hidden=!pi.length;if(ps){document.querySelector("#paused summary").textContent=ps.title+" · "+pi.length;$("pausedlead").textContent=ps.lead||""}
+$("pausedg").innerHTML=pi.map(i=>card(i)).join("");
+const dn=D.issues.filter(i=>i.status==="done");document.querySelector("#done summary").textContent="Сделано · "+dn.length;$("doneg").innerHTML=dn.map(i=>card(i)).join("");
+head();const f=document.querySelector("form.say textarea");if(f)f.focus();}
 function head(){
-document.getElementById("upd").textContent="обновлено "+D.updated;
-if(D.goalTitle)document.getElementById("goalh").textContent=D.goalTitle;
-document.getElementById("goal").textContent=D.goal||"";
+$("upd").textContent=live?"живые данные":"обновлено "+D.updated;
+if(D.goalTitle)$("goalh").textContent=D.goalTitle;$("goal").textContent=D.goal||"";
 const t=new Date();t.setHours(0,0,0,0);const [y,m,d]=D.deadline.split("-").map(Number);const left=Math.max(0,Math.round((new Date(y,m-1,d)-t)/864e5));
-const open=D.issues.filter(i=>i.status!=="done"&&i.sec!=="paused");
-const st=[[left,D.deadlineLabel||"дней осталось","#focus-s"],[open.filter(i=>i.status==="wait").length,"ждут тебя","wait"],[open.filter(i=>i.status==="unk").length,"не знаю — сверь","unk"],[D.issues.filter(i=>i.status==="done").length,"сделано","#done"]];
-document.getElementById("stats").innerHTML=st.map(([n,l,h])=>`<a class="stat" href="${h.startsWith("#")?h:"#chips"}" ${h.startsWith("#")?"":`data-f="${h}"`}><span class="num">${n}</span><small>${l}</small></a>`).join("");
-document.getElementById("idea").href=`${REPO}/issues/new?labels=${encodeURIComponent("отметка")}&title=${encodeURIComponent("💡 ")}`;
-document.getElementById("decs").innerHTML=D.decisions.map(x=>`<div class="dec"><span class="d">${esc(x.date)}</span><p>${esc(x.text)}</p></div>`).join("");
-}
+const open=D.issues.filter(i=>i.status!=="done"&&!i.dropped&&i.sec!=="paused");
+const st=[[left,D.deadlineLabel||"дней осталось",""],[open.filter(i=>i.status==="wait").length,"ждут тебя","wait"],[open.filter(i=>i.status==="unk").length,"не знаю — сверь","unk"],[D.issues.filter(i=>i.status==="done").length,"сделано","done"]];
+$("stats").innerHTML=st.map(([n,l,f])=>`<button class="stat" ${f?`data-f="${f}"`:""} style="border:0;text-align:left;font:inherit;cursor:pointer"><span class="num">${n}</span><small>${l}</small></button>`).join("");
+$("keyBtn").textContent=key?"🔑 Кнопки подключены":"🔑 Подключить кнопки";
+$("decs").innerHTML=D.decisions.map(x=>`<div class="dec"><span class="d">${esc(x.date)}</span><p>${esc(x.text)}</p></div>`).join("");}
+async function loadLive(){
+const q=`query{repository(owner:"${OWNER}",name:"${NAME}"){pinnedIssues(first:3){nodes{issue{number}}} issues(first:100,orderBy:{field:CREATED_AT,direction:ASC}){nodes{number title body state stateReason labels(first:10){nodes{name}} comments(last:1){nodes{body}}}}}}`;
+const j=await gh("https://api.github.com/graphql",{method:"POST",body:JSON.stringify({query:q})});if(!j.data)throw new Error("gql");
+const R=j.data.repository,pin=new Set(R.pinnedIssues.nodes.map(n=>n.issue.number)),sm={};D.sections.forEach(s=>sm[s.label]=s.key);
+D.issues=R.issues.nodes.filter(i=>!i.labels.nodes.some(l=>l.name==="отметка")).map(i=>{const L=i.labels.nodes.map(l=>l.name),b=i.body||"",m=b.match(/<sub>Откуда:\s*([\s\S]*?)\s*·\s*на\s*([\s\S]*?)\s*·[\s\S]*?<\/sub>/),c=i.comments.nodes;
+return{n:i.number,title:i.title,text:b.replace(/<sub>[\s\S]*?<\/sub>/g,"").trim(),src:m?m[1]:"",asof:m?m[2]:"",sec:(L.find(l=>sm[l])&&sm[L.find(l=>sm[l])])||"system",status:i.state==="CLOSED"&&i.stateReason==="COMPLETED"?"done":(STL[L.find(l=>STL[l])]||"unk"),dropped:i.state==="CLOSED"&&i.stateReason!=="COMPLETED",pinned:pin.has(i.number),note:c.length?c[0].body.trim().slice(0,280):""}});
+const order=D.sections.map(s=>s.key);D.issues.sort((a,b)=>(order.indexOf(a.sec)-order.indexOf(b.sec))||a.n-b.n);live=true;}
+async function act(n,a,btn){const i=D.issues.find(x=>x.n===n);if(!i)return;
+if(a==="say"){writing=writing===n?null:n;render();return}if(a==="cancel"){writing=null;render();return}
+if(!key){openP("keyP");toast("Сначала подключи кнопки — один раз");return}
+btn.disabled=true;const old={...i};
+try{if(a==="done"){i.status="done";render();await gh(`${API}/issues/${n}`,{method:"PATCH",body:JSON.stringify({state:"closed",state_reason:"completed"})});toast("Готово: «"+i.title+"» — в сделанном")}
+else if(a==="drop"){i.dropped=true;render();await gh(`${API}/issues/${n}`,{method:"PATCH",body:JSON.stringify({state:"closed",state_reason:"not_planned"})});toast("Убрал как неактуальное")}
+else if(a==="reopen"){await gh(`${API}/issues/${n}`,{method:"PATCH",body:JSON.stringify({state:"open"})});await loadLive();render();toast("Вернул")}}
+catch(e){Object.assign(i,old);render();toast(e.message==="401"||e.message==="403"?"Ключ не подошёл — подключи заново":"Не получилось, попробуй ещё раз")}}
+function openP(id){["keyP","ideaP"].forEach(x=>$(x).hidden=x!==id||!$(x).hidden);const f=$(id).querySelector("input,textarea");if(!$(id).hidden&&f)f.focus()}
 document.addEventListener("click",e=>{
-const c=e.target.closest("[data-f]");if(c){fil=c.dataset.f;render();if(c.classList.contains("stat"))document.getElementById("chips").scrollIntoView({behavior:"smooth"});if(c.tagName==="A")e.preventDefault();return}
-if(e.target.id==="done"||e.target.closest("#done summary"))return;
-const a=e.target.closest(".acts a");if(a){sent[a.dataset.n]={done:"сделано",drop:"не актуально",say:"написал"}[a.dataset.k];try{localStorage.setItem("jk-sent",JSON.stringify(sent))}catch(_){};setTimeout(render,300)}});
-fetch("data.json?"+Date.now()).then(r=>r.json()).then(j=>{D=j;head();render()}).catch(()=>{document.getElementById("upd").textContent="не загрузилось — обнови страницу"});
+const c=e.target.closest("[data-f]");if(c){fil=c.dataset.f==="done"?"all":c.dataset.f;if(c.dataset.f==="done"){$("done").open=true;$("done").scrollIntoView({behavior:"smooth"})}else{render();if(c.classList.contains("stat"))$("chips").scrollIntoView({behavior:"smooth"})}return}
+const b=e.target.closest("[data-a]");if(b){e.preventDefault();act(+(b.dataset.n||b.closest("form").dataset.n),b.dataset.a,b);return}
+if(e.target.closest("[data-close]")){e.target.closest("form").hidden=true;return}
+if(e.target.id==="keyBtn"){openP("keyP");return}if(e.target.id==="ideaBtn"){if(!key){openP("keyP");toast("Сначала подключи кнопки — один раз");return}openP("ideaP")}});
+document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+if(f.id==="keyP"){const v=$("keyT").value.trim();if(!v){f.querySelector(".msg").textContent="Вставь ключ";return}key=v;f.querySelector(".msg").textContent="Проверяю…";
+try{await loadLive();try{localStorage.setItem("jk-key",key)}catch(_){}f.hidden=true;$("keyT").value="";render();toast("Кнопки подключены")}catch(err){key="";f.querySelector(".msg").textContent="Ключ не подошёл. Проверь доступ к jkids-pult и Issues: Read and write"}return}
+if(f.id==="ideaP"){const t=$("ideaT").value.trim();if(!t){f.querySelector(".msg").textContent="Напиши пару слов";return}
+try{await gh(`${API}/issues`,{method:"POST",body:JSON.stringify({title:"💡 "+t.slice(0,80),body:t,labels:["отметка"]})});$("ideaT").value="";f.hidden=true;toast("Отправил Claude")}catch(err){f.querySelector(".msg").textContent="Не отправилось"}return}
+if(f.classList.contains("say")){const n=+f.dataset.n,t=f.querySelector("textarea").value.trim();if(!t)return;if(!key){openP("keyP");return}
+try{await gh(`${API}/issues/${n}/comments`,{method:"POST",body:JSON.stringify({body:t})});const i=D.issues.find(x=>x.n===n);i.note=t;writing=null;render();toast("Записал")}catch(err){toast("Не отправилось")}}});
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(async j=>{D=j;render();if(key){try{await loadLive();render()}catch(e){}}}).catch(()=>$("upd").textContent="не загрузилось — обнови страницу");
 }
 </script>
 </body>
