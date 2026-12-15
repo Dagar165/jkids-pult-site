@@ -47,7 +47,7 @@
    "lead": "Решено 15.12. План продаж от 06.12 сохранён — вернёмся после каникул."
   }
  ],
- "updated": "15.12 12:38",
+ "updated": "15.12 12:43",
  "issues": [
   {
    "n": 21,
@@ -226,10 +226,10 @@
    "asof": "05.12",
    "url": "https://github.com/Dagar165/jkids-pult/issues/15",
    "sec": "content",
-   "status": "wait",
+   "status": "done",
    "dropped": false,
    "pinned": false,
-   "note": ""
+   "note": "Сделано (Сергей, 15.12, с сайта)."
   },
   {
    "n": 16,
