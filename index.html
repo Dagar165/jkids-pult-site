@@ -49,6 +49,7 @@ h2{font-size:24px;font-weight:600;margin-bottom:6px}
 .txt ul{margin:4px 0;padding-left:18px}
 .note{font-size:14px;background:var(--unkbg);border-radius:10px;padding:8px 10px}
 .note b{font-weight:700}
+.notes{display:flex;flex-direction:column;gap:6px}.note time{font-size:12px;opacity:.6;margin-right:6px}.note.old{background:transparent;border:1px dashed #0002;opacity:.8}
 .src{font-size:12.5px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
 .acts a{font:600 13px Manrope;text-decoration:none;padding:7px 10px;border-radius:10px;background:var(--unkbg);color:var(--ink)}
@@ -107,6 +108,8 @@ const ST={wait:["ждёт тебя","t-wait"],unk:["не знаю — сверь
 const STL={"ждёт Сергея":"wait","не знаю — сверь":"unk","нет":"no","в работе":"work"};
 const FIL=[["all","Всё"],["wait","Ждёт тебя"],["unk","Не знаю — сверь"],["no","Нет"],["work","В работе"]];
 const $=id=>document.getElementById(id);
+function fd(d){const x=new Date(d);return d&&!isNaN(x)?x.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}
+function notesHtml(i){const a=i.notes||(i.note?[{t:i.note,d:""}]:[]);if(!a.length)return"";return`<div class="notes">${a.map((x,k)=>`<div class="note${k?" old":""}"><time>${fd(x.d)}</time>${esc(x.t)}</div>`).join("")}</div>`}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md=s=>{const L=esc(s).split("\n");let o="",ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){o+="<ul>";ul=true}o+="<li>"+l.slice(2)+"</li>"}else{if(ul){o+="</ul>";ul=false}if(l.trim())o+=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")+"<br>"}}return(ul?o+"</ul>":o).replace(/(<br>)+$/,"")};
 let key="";try{key=localStorage.getItem("jk-key")||""}catch(e){}
@@ -115,7 +118,7 @@ const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(t
 const gh=async(url,opt={})=>{const r=await fetch(url,{...opt,headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json","Content-Type":"application/json"}});if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()};
 function card(i,focus){const s=ST[i.status]||ST.unk;
 const acts=i.status==="done"?(key?`<div class="acts"><button data-a="reopen" data-n="${i.n}">↩ Вернуть</button></div>`:""):`<div class="acts"><button data-a="done" data-n="${i.n}">✅ Сделано</button><button data-a="drop" data-n="${i.n}">🚫 Не актуально</button><button data-a="say" data-n="${i.n}">💬 Написать</button></div>${writing===i.n?`<form class="say" data-n="${i.n}"><textarea rows="3" aria-label="Комментарий"></textarea><div class="row" style="margin-top:6px"><button class="btn" type="submit">Отправить</button><button class="btn" type="button" data-a="cancel">Отмена</button></div></form>`:""}`;
-return `<article class="card${focus?" focus":""}"><span class="tag ${s[1]}">${s[0]}</span><h3>${esc(i.title)}</h3><div class="txt">${md(i.text)}</div>${i.note?`<div class="note"><b>Последнее:</b> ${esc(i.note)}</div>`:""}<div class="src">Откуда: ${esc(i.src||"—")}${i.asof?" · на "+esc(i.asof):""}</div>${acts}</article>`}
+return `<article class="card${focus?" focus":""}"><span class="tag ${s[1]}">${s[0]}</span><h3>${esc(i.title)}</h3><div class="txt">${md(i.text)}</div>${notesHtml(i)}<div class="src">Откуда: ${esc(i.src||"—")}${i.asof?" · на "+esc(i.asof):""}</div>${acts}</article>`}
 function render(){
 const open=D.issues.filter(i=>i.status!=="done"&&!i.dropped),act=open.filter(i=>i.sec!=="paused");
 $("focus").innerHTML=act.filter(i=>i.pinned).map(i=>card(i,true)).join("");
@@ -136,11 +139,11 @@ $("stats").innerHTML=st.map(([n,l,f])=>`<button class="stat" ${f?`data-f="${f}"`
 $("keyBtn").textContent=key?"🔑 Кнопки подключены":"🔑 Подключить кнопки";
 $("decs").innerHTML=D.decisions.map(x=>`<div class="dec"><span class="d">${esc(x.date)}</span><p>${esc(x.text)}</p></div>`).join("");}
 async function loadLive(){
-const q=`query{repository(owner:"${OWNER}",name:"${NAME}"){pinnedIssues(first:3){nodes{issue{number}}} issues(first:100,orderBy:{field:CREATED_AT,direction:ASC}){nodes{number title body state stateReason labels(first:10){nodes{name}} comments(last:1){nodes{body}}}}}}`;
+const q=`query{repository(owner:"${OWNER}",name:"${NAME}"){pinnedIssues(first:3){nodes{issue{number}}} issues(first:100,orderBy:{field:CREATED_AT,direction:ASC}){nodes{number title body state stateReason labels(first:10){nodes{name}} comments(last:5){nodes{body createdAt}}}}}}`;
 const j=await gh("https://api.github.com/graphql",{method:"POST",body:JSON.stringify({query:q})});if(!j.data)throw new Error("gql");
 const R=j.data.repository,pin=new Set(R.pinnedIssues.nodes.map(n=>n.issue.number)),sm={};D.sections.forEach(s=>sm[s.label]=s.key);
 D.issues=R.issues.nodes.filter(i=>!i.labels.nodes.some(l=>l.name==="отметка")).map(i=>{const L=i.labels.nodes.map(l=>l.name),b=i.body||"",m=b.match(/<sub>Откуда:\s*([\s\S]*?)\s*·\s*на\s*([\s\S]*?)\s*·[\s\S]*?<\/sub>/),c=i.comments.nodes;
-return{n:i.number,title:i.title,text:b.replace(/<sub>[\s\S]*?<\/sub>/g,"").trim(),src:m?m[1]:"",asof:m?m[2]:"",sec:(L.find(l=>sm[l])&&sm[L.find(l=>sm[l])])||"system",status:i.state==="CLOSED"&&i.stateReason==="COMPLETED"?"done":(STL[L.find(l=>STL[l])]||"unk"),dropped:i.state==="CLOSED"&&i.stateReason!=="COMPLETED",pinned:pin.has(i.number),note:c.length?c[0].body.trim().slice(0,280):""}});
+return{n:i.number,title:i.title,text:b.replace(/<sub>[\s\S]*?<\/sub>/g,"").trim(),src:m?m[1]:"",asof:m?m[2]:"",sec:(L.find(l=>sm[l])&&sm[L.find(l=>sm[l])])||"system",status:i.state==="CLOSED"&&i.stateReason==="COMPLETED"?"done":(STL[L.find(l=>STL[l])]||"unk"),dropped:i.state==="CLOSED"&&i.stateReason!=="COMPLETED",pinned:pin.has(i.number),notes:c.slice().reverse().map(x=>({t:x.body.trim().slice(0,400),d:x.createdAt}))}});
 const order=D.sections.map(s=>s.key);D.issues.sort((a,b)=>(order.indexOf(a.sec)-order.indexOf(b.sec))||a.n-b.n);live=true;}
 async function act(n,a,btn){const i=D.issues.find(x=>x.n===n);if(!i)return;
 if(a==="say"){writing=writing===n?null:n;render();return}if(a==="cancel"){writing=null;render();return}
@@ -162,7 +165,7 @@ try{await loadLive();try{localStorage.setItem("jk-key",key)}catch(_){}f.hidden=t
 if(f.id==="ideaP"){const t=$("ideaT").value.trim();if(!t){f.querySelector(".msg").textContent="Напиши пару слов";return}
 try{await gh(`${API}/issues`,{method:"POST",body:JSON.stringify({title:"💡 "+t.slice(0,80),body:t,labels:["отметка"]})});$("ideaT").value="";f.hidden=true;toast("Отправил Claude")}catch(err){f.querySelector(".msg").textContent="Не отправилось"}return}
 if(f.classList.contains("say")){const n=+f.dataset.n,t=f.querySelector("textarea").value.trim();if(!t)return;if(!key){openP("keyP");return}
-try{await gh(`${API}/issues/${n}/comments`,{method:"POST",body:JSON.stringify({body:t})});const i=D.issues.find(x=>x.n===n);i.note=t;writing=null;render();toast("Записал")}catch(err){toast("Не отправилось")}}});
+try{await gh(`${API}/issues/${n}/comments`,{method:"POST",body:JSON.stringify({body:t})});const i=D.issues.find(x=>x.n===n);(i.notes=i.notes||[]).unshift({t,d:new Date().toISOString()});i.notes=i.notes.slice(0,5);writing=null;render();toast("Записал")}catch(err){toast("Не отправилось")}}});
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(async j=>{D=j;render();if(key){try{await loadLive();render()}catch(e){}}}).catch(()=>$("upd").textContent="не загрузилось — обнови страницу");
 }
 </script>
