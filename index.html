@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Пульт JKids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#d9f950;--ink:#111214;--mut:#5d6168;--line:#e6e7ea;--bg:#fff;--card:#fff;--blue:#2f5bff;
+--wait:#ff8a00;--waitbg:#fff1df;--unk:#6b7280;--unkbg:#f1f2f4;--no:#e5383b;--nobg:#fdeaea;--work:#2f5bff;--workbg:#e8edff;--done:#12a150;--donebg:#e3f6ea}
+@media(prefers-color-scheme:dark){:root{--ink:#f2f3f5;--mut:#a3a8b0;--line:#26282d;--bg:#0f1012;--card:#17181b;--waitbg:#3a2508;--unkbg:#23252a;--nobg:#3a1516;--workbg:#18204a;--donebg:#0f3020}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,.num{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}
+.hero{background:var(--lime);color:#111214;padding:28px 0 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:Unbounded;font-weight:800;font-size:18px}
+.upd{font-size:13px;opacity:.75}
+.hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;margin:26px 0 12px;max-width:17ch}
+.hero p{margin:0;max-width:62ch;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.stat{background:#111214;color:var(--lime);border-radius:16px;padding:14px 18px;min-width:150px;text-decoration:none;transition:transform .15s}
+.stat:hover{transform:translateY(-2px)}
+.stat .num{font-size:34px;font-weight:800}
+.stat small{display:block;color:#e9edd0;font-size:13px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Manrope;text-decoration:none;cursor:pointer}
+.hero .btn{border-color:#111214;color:#111214}
+.btn.solid{background:#111214;color:var(--lime);border-color:#111214}
+section{padding:30px 0 6px}
+h2{font-size:24px;font-weight:600;margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.chips{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Manrope;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip b{opacity:.55;font-weight:600;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.card.focus{border:2px solid var(--ink)}
+.card h3{margin:0;font-size:17px;line-height:1.3}
+.tag{align-self:flex-start;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px}
+.t-wait{background:var(--waitbg);color:var(--wait)}.t-unk{background:var(--unkbg);color:var(--unk)}.t-no{background:var(--nobg);color:var(--no)}.t-work{background:var(--workbg);color:var(--work)}.t-done{background:var(--donebg);color:var(--done)}
+.txt{margin:0;color:var(--mut);font-size:15px}
+.txt ul{margin:4px 0;padding-left:18px}
+.note{font-size:14px;background:var(--unkbg);border-radius:10px;padding:8px 10px}
+.note b{font-weight:700}
+.src{font-size:12.5px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.acts a{font:600 13px Manrope;text-decoration:none;padding:7px 10px;border-radius:10px;background:var(--unkbg);color:var(--ink)}
+.acts a:hover{background:var(--ink);color:var(--bg)}
+.acts .sent{font-size:13px;color:var(--done);font-weight:700;padding:7px 2px}
+details{border-top:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-family:Unbounded;font-weight:600;font-size:20px;list-style:none}
+summary::after{content:" ＋";color:var(--mut)}details[open] summary::after{content:" －"}
+details .grid{margin-top:14px}
+.dec{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dec .d{font-family:Unbounded;font-weight:600;font-size:14px}
+.dec p{margin:0}
+.how{background:var(--unkbg);border-radius:18px;padding:18px;margin:26px 0}
+.how ol{margin:8px 0 0;padding-left:20px}
+footer{padding:24px 0 50px;color:var(--mut);font-size:13px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="w">
+<div class="top"><span class="logo">JKids · пульт</span><span class="upd" id="upd">загружаю…</span></div>
+<h1 id="goalh">Раскачать город и детскую тусовку</h1>
+<p id="goal"></p>
+<div class="stats" id="stats"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><a class="btn solid" id="idea" target="_blank" rel="noopener">＋ Идея или задача</a><a class="btn" href="#decisions">Решения</a></div>
+</div></header>
+<main class="w">
+<section id="focus-s"><h2>Главное сейчас</h2><p class="lead">С этого начинаем. Остальное — ниже.</p><div class="grid" id="focus"></div></section>
+<div class="chips" id="chips"></div>
+<div id="secs"></div>
+<details id="paused"><summary>На паузе</summary><p class="lead" id="pausedlead"></p><div class="grid" id="pausedg"></div></details>
+<details id="done"><summary>Сделано</summary><div class="grid" id="doneg"></div></details>
+<section id="decisions"><h2>Решения</h2><p class="lead">Что решено — с датой. Новое сверху.</p><div id="decs"></div></section>
+<div class="how"><b>Как отмечать.</b><ol><li>Под карточкой жмёшь «Сделано», «Не актуально» или «Написать».</li><li>Откроется GitHub с готовым текстом — нажми зелёную кнопку «Create».</li><li>Скажи Claude «глянь пульт» — он заберёт отметки и обновит сайт.</li></ol></div>
+</main>
+<footer class="w">Пульт ведёт Claude. Данные — задачи JKids.</footer>
+<script>
+{
+const REPO="https://github.com/Dagar165/jkids-pult";
+const ST={wait:["ждёт тебя","t-wait"],unk:["не знаю — сверь","t-unk"],no:["нет","t-no"],work:["в работе","t-work"],done:["сделано","t-done"]};
+const FIL=[["all","Всё"],["wait","Ждёт тебя"],["unk","Не знаю — сверь"],["no","Нет"],["work","В работе"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>{const L=esc(s).split("\n");let o="",ul=false;for(const l of L){if(/^- /.test(l)){if(!ul){o+="<ul>";ul=true}o+="<li>"+l.slice(2)+"</li>"}else{if(ul){o+="</ul>";ul=false}if(l.trim())o+=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")+"<br>"}}return(ul?o+"</ul>":o).replace(/(<br>)+$/,"")};
+let sent={};try{sent=JSON.parse(localStorage.getItem("jk-sent")||"{}")}catch(e){}
+const mark=(i,kind)=>{const t={done:"✅ Сделано",drop:"🚫 Не актуально",say:"💬"}[kind];const body=kind==="say"?`К задаче #${i.n}:\n\n`:`Отметка с сайта для #${i.n}.`;return `${REPO}/issues/new?labels=${encodeURIComponent("отметка")}&title=${encodeURIComponent(t+" #"+i.n+" "+i.title)}&body=${encodeURIComponent(body)}`};
+let D=null,fil="all";
+function card(i,focus){const s=ST[i.status]||ST.unk;const ss=sent[i.n];
+return `<article class="card${focus?" focus":""}"><span class="tag ${s[1]}">${s[0]}</span><h3>${esc(i.title)}</h3><div class="txt">${md(i.text)}</div>${i.note?`<div class="note"><b>Последнее:</b> ${esc(i.note)}</div>`:""}<div class="src">Откуда: ${esc(i.src||"—")}${i.asof?" · на "+esc(i.asof):""} · <a href="${esc(i.url)}" target="_blank" rel="noopener">#${i.n}</a></div>${i.status==="done"?"":`<div class="acts">${ss?`<span class="sent">✓ отмечено: ${esc(ss)} — Claude заберёт</span>`:""}<a data-n="${i.n}" data-k="done" href="${mark(i,"done")}" target="_blank" rel="noopener">✅ Сделано</a><a data-n="${i.n}" data-k="drop" href="${mark(i,"drop")}" target="_blank" rel="noopener">🚫 Не актуально</a><a data-n="${i.n}" data-k="say" href="${mark(i,"say")}" target="_blank" rel="noopener">💬 Написать</a></div>`}</article>`}
+function render(){
+const open=D.issues.filter(i=>i.status!=="done"&&!i.dropped);
+const act=open.filter(i=>i.sec!=="paused");
+document.getElementById("focus").innerHTML=act.filter(i=>i.pinned).map(i=>card(i,true)).join("");
+document.getElementById("chips").innerHTML=FIL.map(([k,l])=>{const c=k==="all"?act.length:act.filter(i=>i.status===k).length;return `<button class="chip" data-f="${k}" aria-pressed="${k===fil}">${l}<b>${c}</b></button>`}).join("");
+document.getElementById("secs").innerHTML=D.sections.filter(s=>s.key!=="paused").map(s=>{const its=act.filter(i=>i.sec===s.key&&!i.pinned&&(fil==="all"||i.status===fil));if(!its.length)return"";return `<section><h2>${esc(s.title)}</h2>${s.lead?`<p class="lead">${esc(s.lead)}</p>`:""}<div class="grid">${its.map(i=>card(i)).join("")}</div></section>`}).join("")||`<section><p class="lead">Под этот фильтр ничего нет.</p></section>`;
+const ps=D.sections.find(s=>s.key==="paused");const pi=open.filter(i=>i.sec==="paused");
+document.getElementById("paused").hidden=!pi.length;
+if(ps){document.querySelector("#paused summary").textContent=ps.title+" · "+pi.length;document.getElementById("pausedlead").textContent=ps.lead||""}
+document.getElementById("pausedg").innerHTML=pi.map(i=>card(i)).join("");
+const dn=D.issues.filter(i=>i.status==="done");
+document.querySelector("#done summary").textContent="Сделано · "+dn.length;
+document.getElementById("doneg").innerHTML=dn.map(i=>card(i)).join("");
+}
+function head(){
+document.getElementById("upd").textContent="обновлено "+D.updated;
+if(D.goalTitle)document.getElementById("goalh").textContent=D.goalTitle;
+document.getElementById("goal").textContent=D.goal||"";
+const t=new Date();t.setHours(0,0,0,0);const [y,m,d]=D.deadline.split("-").map(Number);const left=Math.max(0,Math.round((new Date(y,m-1,d)-t)/864e5));
+const open=D.issues.filter(i=>i.status!=="done"&&i.sec!=="paused");
+const st=[[left,D.deadlineLabel||"дней осталось","#focus-s"],[open.filter(i=>i.status==="wait").length,"ждут тебя","wait"],[open.filter(i=>i.status==="unk").length,"не знаю — сверь","unk"],[D.issues.filter(i=>i.status==="done").length,"сделано","#done"]];
+document.getElementById("stats").innerHTML=st.map(([n,l,h])=>`<a class="stat" href="${h.startsWith("#")?h:"#chips"}" ${h.startsWith("#")?"":`data-f="${h}"`}><span class="num">${n}</span><small>${l}</small></a>`).join("");
+document.getElementById("idea").href=`${REPO}/issues/new?labels=${encodeURIComponent("отметка")}&title=${encodeURIComponent("💡 ")}`;
+document.getElementById("decs").innerHTML=D.decisions.map(x=>`<div class="dec"><span class="d">${esc(x.date)}</span><p>${esc(x.text)}</p></div>`).join("");
+}
+document.addEventListener("click",e=>{
+const c=e.target.closest("[data-f]");if(c){fil=c.dataset.f;render();if(c.classList.contains("stat"))document.getElementById("chips").scrollIntoView({behavior:"smooth"});if(c.tagName==="A")e.preventDefault();return}
+if(e.target.id==="done"||e.target.closest("#done summary"))return;
+const a=e.target.closest(".acts a");if(a){sent[a.dataset.n]={done:"сделано",drop:"не актуально",say:"написал"}[a.dataset.k];try{localStorage.setItem("jk-sent",JSON.stringify(sent))}catch(_){};setTimeout(render,300)}});
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(j=>{D=j;head();render()}).catch(()=>{document.getElementById("upd").textContent="не загрузилось — обнови страницу"});
+}
+</script>
+</body>
+</html>
